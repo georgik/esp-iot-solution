@@ -17,9 +17,7 @@
 #include "uvc_frame_config.h"
 #if CONFIG_CAMERA_MODULE_ESP_S3_EYE
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-#include "freertos/event_groups.h"
-#include "bsp/esp-bsp.h"
-#include "show_eyes.h"
+// #include "show_eyes.h"  // Temporarily disabled - needs LVGL v9 image regeneration
 static EventGroupHandle_t s_event_group = NULL;
 #define EYES_CLOSE_BIT BIT0
 #define EYES_OPEN_BIT  BIT1
@@ -236,9 +234,9 @@ void app_main(void)
     // if using esp-s3-eye board, show the GUI
 #if CONFIG_CAMERA_MODULE_ESP_S3_EYE
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-    bsp_display_start();
-    bsp_display_backlight_on();
-    lv_obj_t* img = eyes_init();
+    // bsp_display_start();  // Temporarily disabled - needs LVGL v9 image regeneration
+    // bsp_display_backlight_on();
+    // lv_obj_t* img = eyes_init();
     s_event_group = xEventGroupCreate();
     xEventGroupSetBits(s_event_group, EYES_CLOSE_BIT);
 #else
@@ -277,34 +275,8 @@ void app_main(void)
     while (1) {
 #if CONFIG_CAMERA_MODULE_ESP_S3_EYE
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-        static uint32_t close_time_ms = 0;
-        static uint32_t open_time_ms = 0;
-        EventBits_t bits = xEventGroupWaitBits(s_event_group, EYES_CLOSE_BIT | EYES_OPEN_BIT, pdTRUE, pdFALSE, pdMS_TO_TICKS(10));
-        if (bits & EYES_CLOSE_BIT) {
-            eyes_close(img);
-            close_time_ms = 10;
-            open_time_ms = 0;
-            ESP_LOGI(TAG, "EYES CLOSE");
-        } else if (bits & EYES_OPEN_BIT) {
-            eyes_open(img);
-            close_time_ms = 0;
-            open_time_ms = 10;
-            ESP_LOGI(TAG, "EYES OPEN");
-        } else if (open_time_ms) {
-            open_time_ms += 10;
-            if (open_time_ms > 1000) {
-                open_time_ms = 0;
-                eyes_blink(img);
-                ESP_LOGI(TAG, "EYES BLINK");
-            }
-        } else if (close_time_ms) {
-            close_time_ms += 10;
-            if (close_time_ms > 1000) {
-                close_time_ms = 0;
-                eyes_static(img);
-                ESP_LOGI(TAG, "EYES STATIC");
-            }
-        }
+        // Eyes animation temporarily disabled - needs LVGL v9 image regeneration
+        vTaskDelay(pdMS_TO_TICKS(100));
 #else
         vTaskDelay(pdMS_TO_TICKS(100));
 #endif
